@@ -18,16 +18,9 @@ SH
 # hadolint ignore=DL3059
 RUN cargo build --locked --release --features sql-adaptor
 
-FROM debian:bookworm-slim
+FROM gcr.io/distroless/cc:nonroot
 
-# hadolint ignore=DL3008
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates libssl3 curl \
-    && rm -rf /var/lib/apt/lists/* \
-    && useradd --uid 10001 --create-home app \
-    && mkdir /data && chown app:app /data
-COPY --from=builder /build/target/release/crabfit-api /usr/local/bin/crabfit-api
+COPY --from=builder /build/target/release/crabfit-api /
 
-USER app
 EXPOSE 3000
-CMD ["crabfit-api"]
+CMD ["/crabfit-api"]
