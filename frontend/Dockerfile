@@ -1,10 +1,15 @@
-FROM node:22-bookworm-slim AS builder
+FROM node:26-alpine AS builder
 
 WORKDIR /app
 
 # hadolint ignore=DL3022
 COPY --from=upstream /package.json /yarn.lock ./
-RUN yarn install --frozen-lockfile
+
+RUN <<EOF
+    npm install -g yarn@1
+    yarn install --frozen-lockfile
+EOF
+
 # hadolint ignore=DL3022
 COPY --from=upstream / .
 
@@ -17,12 +22,11 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN yarn build
 
-FROM node:22-bookworm-slim
+FROM gcr.io/distroless/nodejs26-debian13:nonroot
 
 WORKDIR /app
 
-COPY --from=builder --chown=node:node /app ./
+COPY --from=builder /app ./
 
-USER node
 EXPOSE 3080
-CMD ["yarn", "start", "--hostname", "0.0.0.0", "--port", "3080"]
+CMD ["node_modules/next/dist/bin/next", "start", "--hostname", "0.0.0.0", "--port", "3080"]
