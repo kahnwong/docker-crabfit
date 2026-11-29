@@ -1,3 +1,4 @@
+# Override with the NEXT_PUBLIC_API_URL environment variable when building.
 variable "NEXT_PUBLIC_API_URL" {
   default = "http://localhost:3000"
 }

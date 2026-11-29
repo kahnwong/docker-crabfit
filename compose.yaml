@@ -5,7 +5,7 @@ services:
       - "3000:3000"
     environment:
       DATABASE_URL: "sqlite:///data/crabfit.db?mode=rwc"
-      FRONTEND_URL: "http://localhost:3080"
+      FRONTEND_URL: "${FRONTEND_URL:-http://localhost:3080}"
     volumes:
       - ./data:/data # `chown -R 65532:65532 data`
 
